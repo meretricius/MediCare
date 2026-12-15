@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% macro appt_card(a, editable) %}
+  <div class="card">
+    <div class="row">
+      <div class="avatar">{{ a.doctor_name.replace('Dr. ', '')[0] }}</div>
+      <div class="grow"><div class="name">{{ a.doctor_name }}</div><div class="muted">{{ t('spec_' ~ a.specialty) }}</div></div>
+      <div style="text-align:right"><div class="name">{{ a.appt_time }}</div><div class="muted">{{ a.appt_date }}</div></div>
+    </div>
+    {% if a.reason %}<p class="muted" style="margin:10px 0 0">💬 {{ a.reason }}</p>{% endif %}
+    {% if editable %}
+    <div class="actions">
+      <a class="btn sm ghost" href="{{ url_for('edit_appointment', appt_id=a.id) }}">{{ t('edit_appt') }}</a>
+      <a class="btn sm ghost" href="{{ url_for('appointment_ics', appt_id=a.id) }}">📆 {{ t('add_calendar') }}</a>
+      <form method="post" action="{{ url_for('delete_appointment', appt_id=a.id) }}"
+            onsubmit='return confirm({{ t("confirm_cancel")|tojson }})'>
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn sm danger">{{ t('cancel_appt') }}</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head"><div><h1>{{ t('my_appts') }}</h1></div>
+  <a class="btn" href="{{ url_for('doctors') }}">＋ {{ t('find_doctor') }}</a></div>
+
+<div class="grid cols-main">
+  <section class="card">
+    <div class="cal-head">
+      <h2>📅 {{ t(month_key) }} {{ year }}</h2>
+      <a class="btn sm ghost" href="{{ url_for('appointments', month=prev_month) }}">‹</a>
+      <a class="btn sm ghost" href="{{ url_for('appointments') }}">{{ t('today') }}</a>
+      <a class="btn sm ghost" href="{{ url_for('appointments', month=next_month) }}">›</a>
+    </div>
+    <div class="cal">
+      {% for n in range(1, 8) %}<div class="dow">{{ t('day_' ~ n) }}</div>{% endfor %}
+      {% for week in weeks %}{% for cell in week %}
+        <div class="cell {{ 'out' if not cell.in_month }} {{ 'today' if cell.today }}">
+          <div class="d">{{ cell.day }}</div>
+          {% for a in cell.appts %}
+            <a class="ev" href="{{ url_for('edit_appointment', appt_id=a.id) }}" title="{{ a.doctor_name }}">{{ a.appt_time }} {{ a.doctor_name.replace('Dr. ', '') }}</a>
+          {% endfor %}
+        </div>
+      {% endfor %}{% endfor %}
+    </div>
+  </section>
+
+  <div class="stack">
+    <h2 style="margin:0">{{ t('upcoming') }}</h2>
+    {% for a in upcoming %}{{ appt_card(a, true) }}
+    {% else %}
+      <div class="card center"><p class="muted">{{ t('no_appts') }}</p>
+        <a class="btn sm" href="{{ url_for('doctors') }}">{{ t('find_doctor') }}</a></div>
+    {% endfor %}
+    {% if past %}
+      <h2 style="margin:6px 0 0">{{ t('past') }}</h2>
+      {% for a in past %}{{ appt_card(a, false) }}{% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediCare</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>try{var th=localStorage.getItem('theme');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
+</head>
+<body>
+
+<div class="toasts">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="toast {{ category }}">{{ message }}</div>
+  {% endfor %}
+</div>
+
+{% if me %}
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='logo.svg') }}" width="38" height="38" alt="">
+      <span>{{ t('app_name') }}</span>
+    </a>
+    <nav>
+      <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint in ('home', 'index') }}"><span>🏠</span>{{ t('dashboard') }}</a>
+      <a href="{{ url_for('doctors') }}" class="{{ 'on' if request.endpoint in ('doctors', 'book') }}"><span>👨‍⚕️</span>{{ t('doctors') }}</a>
+      <a href="{{ url_for('appointments') }}" class="{{ 'on' if request.endpoint in ('appointments', 'edit_appointment') }}"><span>📅</span>{{ t('my_appts') }}</a>
+      <a href="{{ url_for('pharmacy') }}" class="{{ 'on' if request.endpoint in ('pharmacy', 'cart') }}"><span>💊</span>{{ t('pharmacy') }}</a>
+      <a href="{{ url_for('orders') }}" class="{{ 'on' if request.endpoint == 'orders' }}"><span>📦</span>{{ t('my_orders') }}</a>
+      <a href="{{ url_for('symptoms') }}" class="{{ 'on' if request.endpoint in ('symptoms', 'edit_symptom') }}"><span>🌡️</span>{{ t('symptoms') }}</a>
+    </nav>
+    <div class="side-foot">
+      <div class="avatar">{{ me.full_name[0] }}</div>
+      <div class="grow">
+        <a class="name" href="{{ url_for('profile') }}">{{ me.full_name }}</a>
+        <small><a href="{{ url_for('logout') }}">{{ t('logout') }}</a></small>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-trigger" id="open-search">🔎 <span>{{ t('search_all') }}</span><kbd>Ctrl K</kbd></button>
+      <div class="top-actions">
+        {% include "_langs.html" %}
+        <button type="button" class="icon-btn" id="theme-btn" title="{{ t('dark_mode') }}">🌓</button>
+        <a class="icon-btn" href="{{ url_for('cart') }}" title="{{ t('cart') }}">🛒{% if cart_count %}<b>{{ cart_count }}</b>{% endif %}</a>
+      </div>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+
+<!-- Ctrl+K search palette: doctors, medicines and pages -->
+<div class="palette" id="palette" hidden>
+  <div class="palette-box">
+    <input id="palette-input" placeholder="{{ t('search_all') }}" autocomplete="off">
+    <ul id="palette-list"></ul>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('palette'), input = document.getElementById('palette-input'),
+      list = document.getElementById('palette-list'), items = [], active = 0, timer = null;
+  var empty = {{ t('no_results')|tojson }}, url = {{ url_for('api_search')|tojson }};
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  function render() {
+    list.innerHTML = items.length ? items.map(function (it, i) {
+      return '<li data-i="' + i + '" class="' + (i === active ? 'on' : '') + '"><span>' + it.icon +
+             '</span><div><b>' + esc(it.title) + '</b><small>' + esc(it.sub) + '</small></div></li>';
+    }).join('') : '<li class="empty">' + esc(empty) + '</li>';
+  }
+  function load() {
+    fetch(url + '?q=' + encodeURIComponent(input.value)).then(function (r) { return r.json(); })
+      .then(function (d) { items = d; active = 0; render(); });
+  }
+  function open() { box.hidden = false; input.value = ''; input.focus(); load(); }
+  function close() { box.hidden = true; }
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); box.hidden ? open() : close(); return; }
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, items.length - 1); render(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
+    else if (e.key === 'Enter' && items[active]) location.href = items[active].url;
+  });
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(load, 150); });
+  list.addEventListener('click', function (e) { var li = e.target.closest('li[data-i]'); if (li) location.href = items[li.dataset.i].url; });
+  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  document.getElementById('open-search').addEventListener('click', open);
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    var dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+  });
+})();
+</script>
+{% else %}
+  {% block auth %}{% block auth_content %}{% endblock %}{% endblock %}
+{% endif %}
+
+<script>setTimeout(function () { document.querySelectorAll('.toast').forEach(function (el) { el.remove(); }); }, 5500);</script>
+</body>
+</html>

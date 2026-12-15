@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a href="{{ url_for('pharmacy') }}">‹ {{ t('pharmacy') }}</a><h1>{{ t('my_orders') }}</h1></div></div>
+
+<div class="grid g2">
+{% for o in orders %}
+  <div class="card">
+    <div class="row">
+      <div class="grow"><div class="name">{{ t('order_no') }} #{{ o.id }}</div>
+        <div class="muted">{{ o.created_at.replace('T', ' ')[:16] }}</div></div>
+      <span class="badge {{ 'ok' if o.status == 'placed' else 'off' }}">{{ t('status_' ~ o.status) }}</span>
+    </div>
+    <ul class="items">
+      {% for i in o['items'] %}<li>{{ i.name }} × {{ i.qty }} <span class="muted">· {{ (i.price * i.qty)|money }}</span></li>{% endfor %}
+    </ul>
+    <div class="muted">📍 {{ o.address }}</div>
+    <div class="row" style="margin-top:12px">
+      <div class="grow price">{{ t('total') }}: {{ o.total|money }} {{ t('currency') }}</div>
+      {% if o.status == 'placed' %}
+      <form method="post" action="{{ url_for('cancel_order', order_id=o.id) }}" style="margin:0"
+            onsubmit='return confirm({{ t("confirm_cancel_order")|tojson }})'>
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn sm danger">{{ t('cancel_order') }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="card center"><p class="muted">{{ t('no_orders') }}</p>
+    <a class="btn sm" href="{{ url_for('pharmacy') }}">{{ t('pharmacy') }}</a></div>
+{% endfor %}
+</div>
+{% endblock %}

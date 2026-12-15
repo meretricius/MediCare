@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ t('pharmacy') }}</h1><p class="muted">{{ t('pitch_2') }}</p></div>
+  <a class="btn ghost" href="{{ url_for('orders') }}">📦 {{ t('my_orders') }}</a></div>
+
+<form method="get" class="filters">
+  <input name="q" value="{{ q }}" placeholder="{{ t('search_medicine') }}">
+  <input type="hidden" name="category" value="{{ category }}">
+  <button class="btn">{{ t('filter') }}</button>
+</form>
+
+<div class="chips">
+  <a class="chip {{ 'on' if not category }}" href="{{ url_for('pharmacy', q=q) }}">✨ {{ t('all_categories') }}</a>
+  {% for key, icon in CATEGORIES.items() %}
+    <a class="chip {{ 'on' if key == category }}" href="{{ url_for('pharmacy', category=key, q=q) }}">{{ icon }} {{ t('cat_' ~ key) }}</a>
+  {% endfor %}
+</div>
+
+<div class="grid g4">
+{% for m in medicines %}
+  <div class="card hover">
+    <div class="med-ico">{{ CATEGORIES[m.category] }}</div>
+    <div class="name">{{ m.name }}</div>
+    <div class="muted">{{ t('cat_' ~ m.category) }}</div>
+    <div class="price" style="margin:8px 0">{{ m.price|money }} {{ t('currency') }}</div>
+    <div class="row">
+      <span class="badge {{ 'ok' if m.stock > 0 else 'off' }} grow" style="text-align:center">{{ t('in_stock') if m.stock > 0 else t('out_of_stock') }}</span>
+      <form method="post" action="{{ url_for('cart_add', med_id=m.id) }}" style="margin:0">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn sm" {{ 'disabled' if m.stock <= 0 }}>＋ {{ t('cart') }}</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <p class="muted">{{ t('no_results') }}</p>
+{% endfor %}
+</div>
+{% endblock %}

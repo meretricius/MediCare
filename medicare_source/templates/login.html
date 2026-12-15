@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<div class="auth-wrap">
+  {% include "_auth_hero.html" %}
+  <section class="auth-form">
+    <div class="auth-lang">{% include "_langs.html" %}</div>
+    <form method="post" class="card auth-card">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <h1>{{ t('login') }}</h1>
+      <p class="muted">{{ t('tagline') }}</p>
+      <label>{{ t('email') }}</label>
+      <input type="email" name="email" required autofocus>
+      <label>{{ t('password') }}</label>
+      <input type="password" name="password" required>
+      <button class="btn block">{{ t('login') }}</button>
+      <p class="muted center" style="margin-top:18px">{{ t('no_account') }} <a href="{{ url_for('signup') }}">{{ t('signup') }}</a></p>
+    </form>
+  </section>
+</div>
+{% endblock %}

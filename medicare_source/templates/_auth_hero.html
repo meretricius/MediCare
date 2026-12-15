@@ -1,0 +1,12 @@
+<section class="auth-hero">
+  <div class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" width="58" height="58" alt="MediCare"><span>{{ t('app_name') }}</span></div>
+  <h2>{{ t('tagline') }}</h2>
+  <ul class="pitch">
+    <li><span>⚡</span>{{ t('pitch_1') }}</li>
+    <li><span>💊</span>{{ t('pitch_2') }}</li>
+    <li><span>🌡️</span>{{ t('pitch_3') }}</li>
+  </ul>
+  <svg class="pulse-deco" viewBox="0 0 400 80" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="0,44 90,44 120,44 140,12 168,70 190,30 208,44 400,44"/>
+  </svg>
+</section>

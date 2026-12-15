@@ -1,0 +1,5 @@
+<nav class="langs">
+  {% for code, label in LANGS.items() %}
+    <a href="{{ url_for('set_lang', code=code) }}" class="{{ 'on' if code == lang }}">{{ label }}</a>
+  {% endfor %}
+</nav>

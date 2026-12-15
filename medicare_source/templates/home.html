@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ t('welcome') }}, {{ me.full_name.split()[0] }} 👋</h1><p class="muted">{{ t('tagline') }}</p></div>
+  <a class="btn" href="{{ url_for('doctors') }}">＋ {{ t('find_doctor') }}</a>
+</div>
+
+<div class="grid cols-main">
+  <div class="stack">
+    <section class="hero-card">
+      <div class="muted">{{ t('next_appt') }}</div>
+      {% if next_appt %}
+        <h2>{{ next_appt.doctor_name }}</h2>
+        <div class="muted">{{ t('spec_' ~ next_appt.specialty) }} · 📅 {{ next_appt.appt_date }} · 🕒 {{ next_appt.appt_time }}</div>
+        <a class="btn" href="{{ url_for('appointment_ics', appt_id=next_appt.id) }}">{{ t('add_calendar') }}</a>
+        <a class="btn" href="{{ url_for('edit_appointment', appt_id=next_appt.id) }}">{{ t('edit_appt') }}</a>
+      {% else %}
+        <h2>{{ t('no_upcoming') }}</h2>
+        <a class="btn" href="{{ url_for('doctors') }}">{{ t('book_first') }}</a>
+      {% endif %}
+      <svg class="pulse-deco" viewBox="0 0 400 80" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="0,44 90,44 120,44 140,12 168,70 190,30 208,44 400,44"/></svg>
+    </section>
+
+    <div class="grid g3">
+      <a class="card hover stat" href="{{ url_for('appointments') }}"><div class="ico">📅</div><div><div class="num">{{ n_upcoming }}</div><div class="muted">{{ t('stat_upcoming') }}</div></div></a>
+      <a class="card hover stat" href="{{ url_for('orders') }}"><div class="ico">📦</div><div><div class="num">{{ n_orders }}</div><div class="muted">{{ t('stat_orders') }}</div></div></a>
+      <a class="card hover stat" href="{{ url_for('symptoms') }}"><div class="ico">🌡️</div><div><div class="num">{{ n_week }}</div><div class="muted">{{ t('stat_symptoms') }}</div></div></a>
+    </div>
+
+    <section class="card">
+      <h2>{{ t('activity') }}</h2>
+      <ul class="tl">
+        {% for e in events %}
+          <li><div class="ico">{{ e.icon }}</div>
+            <div class="grow"><a class="name" href="{{ e.url }}">{{ e.title }}</a><div class="muted">{{ e.sub }}</div></div></li>
+        {% else %}
+          <li class="muted">{{ t('no_activity') }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card center">
+      <h2>{{ t('health_index') }}</h2>
+      <svg viewBox="0 0 120 120" class="ring {{ 'good' if score >= 80 else 'fair' if score >= 60 else 'care' }}">
+        <circle cx="60" cy="60" r="52" class="track"/>
+        <circle cx="60" cy="60" r="52" class="val" stroke-dasharray="{{ (score * 3.2673)|round(1) }} 326.7" transform="rotate(-90 60 60)"/>
+        <text x="60" y="70" text-anchor="middle" class="num">{{ score }}</text>
+      </svg>
+      <div class="name" style="margin-top:10px">{{ t('hi_great') if score >= 80 else t('hi_fair') if score >= 60 else t('hi_care') }}</div>
+      <p class="muted" style="margin:6px 0 0">{{ t('hi_note') }}</p>
+    </section>
+
+    <section class="card">
+      <div class="row"><h2 class="grow" style="margin:0">{{ t('trend') }}</h2><a href="{{ url_for('symptoms') }}">{{ t('symptoms') }} →</a></div>
+      <div class="trend" style="margin-top:14px">
+        {% for p in trend %}<div class="bar"><div class="col"><i class="s{{ p.sev }}" style="height: {{ p.sev * 20 }}%"></i></div><small>{{ p.label }}</small></div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="grid g2">
+      <a class="card hover center" href="{{ url_for('pharmacy') }}"><div style="font-size:30px">💊</div><div class="name">{{ t('pharmacy') }}</div></a>
+      <a class="card hover center" href="{{ url_for('profile') }}"><div style="font-size:30px">🧑</div><div class="name">{{ t('profile') }}</div></a>
+    </section>
+  </div>
+</div>
+{% endblock %}

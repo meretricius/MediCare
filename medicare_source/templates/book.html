@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div><a href="{{ url_for('appointments' if appt else 'doctors') }}">‹ {{ t('back') }}</a>
+    <h1>{{ t('edit_appt') if appt else t('book_with') }}</h1></div>
+</div>
+
+<div class="grid cols-main">
+  <div class="stack">
+    <!-- Step 1: choose a date -->
+    <form method="get" class="card">
+      <h2>1. {{ t('date') }}</h2>
+      <div class="row">
+        <input type="date" name="date" value="{{ date }}" min="{{ today }}" max="{{ max_date }}" required style="max-width:260px">
+        <button class="btn ghost">{{ t('check_slots') }}</button>
+      </div>
+    </form>
+
+    <!-- Step 2: choose a free time and confirm -->
+    {% if slots is not none %}
+    <form method="post" class="card">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="date" value="{{ date }}">
+      <h2>2. {{ t('available_slots') }} · {{ date }}</h2>
+      {% if slots %}
+        <div class="slots">
+          {% for s in slots %}
+            <label class="slot" style="margin:0"><input type="radio" name="time" value="{{ s }}" {{ 'checked' if s == current }} required><span>{{ s }}</span></label>
+          {% endfor %}
+        </div>
+        <label>{{ t('reason') }}</label>
+        <input name="reason" maxlength="255" placeholder="{{ t('reason_ph') }}" value="{{ reason }}">
+        <button class="btn block">{{ t('save') if appt else t('confirm_booking') }}</button>
+      {% else %}
+        <p class="muted">{{ t('no_slots') }}</p>
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="stack">
+    <div class="card soft">
+      <div class="row">
+        <div class="avatar doc-avatar" style="background:var(--panel)">{{ doctor.name.replace('Dr. ', '')[0] }}</div>
+        <div><div class="name">{{ doctor.name }}</div>
+          <div class="muted">{{ t('spec_' ~ doctor.specialty) }}</div>
+          <div class="rating">★ {{ doctor.rating }} <span class="muted">· {{ doctor.experience }} {{ t('yrs') }}</span></div></div>
+      </div>
+      <div style="margin-top:14px" class="muted">📅 {{ t('works_on') }}:</div>
+      <div>{% for n in doctor.work_days %}<span class="day">{{ t('day_' ~ n) }}</span>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

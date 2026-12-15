@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ t('find_doctor') }}</h1><p class="muted">{{ t('top_doctors') }}</p></div></div>
+
+<form method="get" class="filters">
+  <input name="q" value="{{ q }}" placeholder="{{ t('search_ph') }}">
+  <select name="specialty" onchange="this.form.submit()">
+    <option value="">{{ t('all_specialties') }}</option>
+    {% for s in specialties %}<option value="{{ s }}" {{ 'selected' if s == spec }}>{{ t('spec_' ~ s) }}</option>{% endfor %}
+  </select>
+  <button class="btn">{{ t('filter') }}</button>
+</form>
+
+<div class="grid g3">
+{% for d in doctors %}
+  {% set nf = next_free.get(d.id) %}
+  <div class="card hover">
+    <div class="row">
+      <div class="avatar doc-avatar">{{ d.name.replace('Dr. ', '')[0] }}</div>
+      <div class="grow">
+        <div class="name">{{ d.name }}</div>
+        <div class="muted">{{ t('spec_' ~ d.specialty) }}</div>
+        <div class="rating">★ {{ d.rating }} <span class="muted">· {{ d.experience }} {{ t('yrs') }}</span></div>
+      </div>
+    </div>
+    <div style="margin-top:10px">{% for n in d.work_days %}<span class="day">{{ t('day_' ~ n) }}</span>{% endfor %}</div>
+    <div class="nextfree">
+      {% if nf %}⚡ {{ t('next_free') }}: <b>{{ t('today') if nf[0] == today_iso else nf[0] }} · {{ nf[1] }}</b>
+      {% else %}{{ t('no_free') }}{% endif %}
+    </div>
+    <div class="actions" style="margin-top:0">
+      {% if nf %}<a class="btn sm" href="{{ url_for('book', doctor_id=d.id, date=nf[0], time=nf[1]) }}">⚡ {{ t('quick_book') }}</a>{% endif %}
+      <a class="btn sm ghost" href="{{ url_for('book', doctor_id=d.id) }}">{{ t('book_now') }}</a>
+    </div>
+  </div>
+{% else %}
+  <p class="muted">{{ t('no_doctors') }}</p>
+{% endfor %}
+</div>
+{% endblock %}

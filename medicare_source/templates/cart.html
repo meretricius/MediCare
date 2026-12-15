@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a href="{{ url_for('pharmacy') }}">‹ {{ t('pharmacy') }}</a><h1>{{ t('cart') }}</h1></div></div>
+
+{% if items %}
+<div class="grid cols-main">
+  <div class="stack">
+    {% for m in items %}
+    <div class="card">
+      <div class="row">
+        <div class="avatar doc-avatar" style="border-radius:16px">{{ CATEGORIES[m.category] }}</div>
+        <div class="grow"><div class="name">{{ m.name }}</div><div class="muted">{{ m.price|money }} {{ t('currency') }}</div></div>
+        <form method="post" action="{{ url_for('cart_update', med_id=m.id) }}" class="row" style="gap:8px;margin:0">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <input type="number" name="qty" value="{{ m.qty }}" min="0" max="10" style="width:80px;padding:9px">
+          <button class="btn sm ghost">{{ t('update') }}</button>
+        </form>
+        <div class="price" style="min-width:100px;text-align:right">{{ m.line|money }}</div>
+        <form method="post" action="{{ url_for('cart_remove', med_id=m.id) }}" style="margin:0">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn sm danger" title="{{ t('remove') }}">✕</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="{{ url_for('checkout') }}" class="card" style="align-self:start">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <h2>{{ t('checkout') }}</h2>
+    <div class="row"><div class="grow name">{{ t('total') }}</div>
+      <div class="price" style="font-size:24px">{{ total|money }} {{ t('currency') }}</div></div>
+    <label>{{ t('address') }}</label>
+    <input name="address" required maxlength="255" placeholder="{{ t('address_ph') }}">
+    <button class="btn block">{{ t('place_order') }}</button>
+  </form>
+</div>
+{% else %}
+  <div class="card center" style="max-width:520px"><div style="font-size:48px">🛒</div><p class="muted">{{ t('cart_empty') }}</p>
+    <a class="btn" href="{{ url_for('pharmacy') }}">{{ t('pharmacy') }}</a></div>
+{% endif %}
+{% endblock %}

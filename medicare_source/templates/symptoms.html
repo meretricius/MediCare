@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ t('track_symptoms') }}</h1><p class="muted">{{ t('pitch_3') }}</p></div></div>
+
+{% if urgent %}<div class="warn">⚠️ {{ t('warn_urgent') }}</div>{% endif %}
+
+<div class="grid cols-even">
+  <div class="stack">
+    <form method="post" class="card">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label style="margin-top:0">{{ t('symptom') }}</label>
+      <select name="symptom" required>
+        {% for key in SYMPTOMS %}<option value="{{ key }}" {{ 'selected' if entry and entry.symptom == key }}>{{ t('sym_' ~ key) }}</option>{% endfor %}
+      </select>
+      <label>{{ t('severity') }} <span class="muted" style="font-weight:400">({{ t('severity_hint') }})</span></label>
+      <div class="slots five">
+        {% for n in range(1, 6) %}
+          <label class="slot" style="margin:0"><input type="radio" name="severity" value="{{ n }}" required {{ 'checked' if (entry and entry.severity == n) or (not entry and n == 2) }}><span>{{ n }}</span></label>
+        {% endfor %}
+      </div>
+      <div class="grid g2">
+        <div><label>{{ t('date') }}</label>
+          <input type="date" name="logged_on" value="{{ entry.logged_on if entry else today }}" max="{{ today }}" required></div>
+        <div><label>{{ t('notes') }}</label>
+          <input name="notes" maxlength="255" placeholder="{{ t('note_ph') }}" value="{{ entry.notes if entry else '' }}"></div>
+      </div>
+      <button class="btn block">{{ t('save') if entry else t('log_symptom') }}</button>
+      {% if entry %}<a class="btn ghost block" href="{{ url_for('symptoms') }}">{{ t('back') }}</a>{% endif %}
+    </form>
+
+    {% if care %}
+    <section class="card soft">
+      <h2>🧭 {{ t('care_plan') }}</h2>
+      <div class="muted">{{ t('suggested') }}</div>
+      <div class="name" style="font-size:18px">{{ t('spec_' ~ care.specialty) }}</div>
+      {% if care.doctor %}
+        <div class="row" style="margin-top:12px">
+          <div class="avatar">{{ care.doctor.name.replace('Dr. ', '')[0] }}</div>
+          <div class="grow"><div class="name">{{ care.doctor.name }}</div>
+            <div class="muted">⚡ {{ t('earliest_visit') }}: <b>{{ t('today') if care.slot[0] == today else care.slot[0] }} · {{ care.slot[1] }}</b></div></div>
+          <a class="btn sm" href="{{ url_for('book', doctor_id=care.doctor.id, date=care.slot[0], time=care.slot[1]) }}">{{ t('quick_book') }}</a>
+        </div>
+      {% endif %}
+      <div class="actions"><a class="btn sm ghost" href="{{ url_for('doctors', specialty=care.specialty) }}">{{ t('find_doctor') }}</a></div>
+
+      {% if care.meds %}
+      <h2 style="margin-top:20px">💊 {{ t('suggested_meds') }}</h2>
+      {% for m in care.meds %}
+        <div class="row" style="margin-bottom:8px">
+          <div class="grow"><div class="name">{{ m.name }}</div><div class="muted">{{ m.price|money }} {{ t('currency') }}</div></div>
+          <form method="post" action="{{ url_for('cart_add', med_id=m.id) }}" style="margin:0">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button class="btn sm">＋ {{ t('cart') }}</button>
+          </form>
+        </div>
+      {% endfor %}
+      <p class="muted" style="margin:8px 0 0">{{ t('med_disclaimer') }}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <div class="stack">
+    {% if logs %}
+    <section class="card">
+      <div class="row"><h2 class="grow" style="margin:0">{{ t('trend') }}</h2>
+        <span class="badge {{ 'ok' if score >= 80 else 'off' }}">{{ t('health_index') }}: {{ score }}</span></div>
+      <div class="trend" style="margin-top:14px">
+        {% for p in trend %}<div class="bar"><div class="col"><i class="s{{ p.sev }}" style="height: {{ p.sev * 20 }}%"></i></div><small>{{ p.label }}</small></div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ t('my_log') }}</h2>
+      {% for l in logs %}
+        <div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+          <span class="sev s{{ l.severity }}">{{ l.severity }}</span>
+          <div class="grow"><div class="name">{{ t('sym_' ~ l.symptom) }}</div>
+            <div class="muted">{{ l.logged_on }}{% if l.notes %} · 💬 {{ l.notes }}{% endif %}</div></div>
+          <a class="btn sm ghost" href="{{ url_for('edit_symptom', entry_id=l.id) }}">{{ t('edit') }}</a>
+          <form method="post" action="{{ url_for('delete_symptom', entry_id=l.id) }}" style="margin:0">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button class="btn sm danger">✕</button>
+          </form>
+        </div>
+      {% endfor %}
+    </section>
+    {% else %}
+      <div class="card center"><div style="font-size:48px">🌡️</div><p class="muted">{{ t('no_symptoms') }}</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
