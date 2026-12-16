@@ -138,7 +138,7 @@ The project presentation reports 56 passing automated tests covering application
 
 | Team Member | Group |
 |---|---|
-| Amira Aminova | Project Leader ID: 202690169, Group I25C |
+| Amira Aminova | Project Leader ID: 202690160, Group I25C |
 | Madina Aburuykulova  | ID: 202590152, Group I25B |
 | Jasmina Nizamatdinova | ID: 202590464, Group I25D |
 | Charos Choriyeva | ID: 202590170, Group I25B |
